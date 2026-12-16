@@ -65,7 +65,11 @@ class BackfillHistoryPets extends Command
                 $this->line(sprintf('  #%d  %dg -> %s (%skg)', $entry->id, $grams, $pet->name, $pet->weight));
 
                 if (! $dryRun) {
-                    $entry->update(['pet_id' => $pet->id]);
+                    // History::saved feeds the pet's HA weight sensor; a
+                    // backfill touches hundreds of rows, so replaying all of
+                    // them would flood HA with stale weight states. Only the
+                    // live pet_out path should publish.
+                    History::withoutEvents(fn () => $entry->update(['pet_id' => $pet->id]));
                 }
 
                 $matched++;

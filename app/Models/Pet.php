@@ -83,8 +83,26 @@ class Pet extends Model
         return $added;
     }
 
+    /**
+     * Resolve the pet a scale reading belongs to.
+     *
+     * With exactly one pet the scale can only be measuring that pet, so any
+     * plausible weight is attributed to it. Relying on the ±0.5 kg window
+     * alone left 80% of the Pura Max's IN_USE rows unmatched once the cat
+     * drifted away from the weight stored on the pet record (2.5 kg profile
+     * vs ~3 kg actual) - and an unmatched row never shows up on the pet's
+     * activity page.
+     *
+     * With several pets the stored weight still decides, nearest first.
+     */
     public static function nearestWeight(float $weight)
     {
+        $pets = Pet::all();
+
+        if ($pets->count() === 1) {
+            return ($weight >= 0.5 && $weight <= 15) ? $pets->first() : null;
+        }
+
         $range = .5;
 
         return Pet::query()->where('weight', '>=', $weight - $range)
