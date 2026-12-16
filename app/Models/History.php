@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Homeassistant\PetPublisher;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Throwable;
 
 class History extends Model
 {
@@ -17,6 +20,38 @@ class History extends Model
     protected $casts = [
         'parameters' => 'array',
     ];
+
+    protected static function booted(): void
+    {
+        // Any IN_USE record that carries a measured weight and a matched pet
+        // feeds the pet's Home Assistant weight sensor. Hooking the model
+        // instead of one device's pet_out handler covers backfilled matches
+        // (history:backfill-pets) and any future device that reports
+        // pet_weight. A record without pet_weight (Crystal/Max/Ultra have no
+        // scale) or without a matched pet is ignored.
+        static::saved(function (History $history) {
+            if ($history->type !== 'IN_USE' || $history->pet_id === null) {
+                return;
+            }
+
+            $parameters = $history->parameters;
+            $grams = is_array($parameters) ? ($parameters['pet_weight'] ?? null) : null;
+
+            if ($grams === null) {
+                return;
+            }
+
+            try {
+                $pet = Pet::find($history->pet_id);
+
+                if ($pet !== null) {
+                    PetPublisher::publishWeight($pet, ((int) $grams) / 1000);
+                }
+            } catch (Throwable $e) {
+                Log::warning(sprintf('Pet weight publish failed for history %d: %s', $history->id, $e->getMessage()));
+            }
+        });
+    }
 
     public function pet(): HasOne {
         return $this->hasOne(Pet::class, 'id', 'pet_id');
