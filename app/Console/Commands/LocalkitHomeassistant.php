@@ -5,8 +5,11 @@ namespace App\Console\Commands;
 use App\Helpers\HomeassistantHelper;
 use App\Homeassistant\AutoDiscoveryService;
 use App\Homeassistant\HomeassistantTopicService;
+use App\Homeassistant\PetPublisher;
 use App\Models\BluetoothDevice;
 use App\Models\Device;
+use App\Models\Pet;
+use Exception;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 use PhpMqtt\Client\Facades\MQTT;
@@ -61,6 +64,16 @@ class LocalkitHomeassistant extends Command
             $service->discover($configuration, $device);
         });
 
+
+        // Pets are not MQTT devices, but each one is exposed as an HA device
+        // with a weight sensor (see PetPublisher).
+        Pet::all()->each(function (Pet $pet) {
+            try {
+                PetPublisher::publishDiscovery($pet);
+            } catch (Exception $e) {
+                Log::error(sprintf('Pet discovery failed for pet %d: %s', $pet->id, $e->getMessage()));
+            }
+        });
 
         $service = new HomeassistantTopicService($devices);
 

@@ -9,6 +9,7 @@ use App\DTOs\PetkitDTOInterface;
 use App\Helpers\JsonHelper;
 use App\Homeassistant\EventPublisher;
 use App\Homeassistant\HomeassistantTopic;
+use App\Homeassistant\PetPublisher;
 use App\Jobs\ServiceBle;
 use App\Jobs\ServiceConnect;
 use App\Jobs\ServiceEnd;
@@ -173,6 +174,10 @@ class Device implements DeviceDefinition, BluetoothProxyInterface
 
                 if ($pet !== null) {
                     $this->setLastUsedBy($device, $pet);
+
+                    if (isset($content['pet_weight'])) {
+                        PetPublisher::publishWeight($pet, ((int) $content['pet_weight']) / 1000);
+                    }
                 }
             },
             sprintf('/sys/%s/%s/thing/event/error_start/post', $this->device->productKey(), $this->device->deviceName()) => function (DeviceModel $device, string $topic, stdClass|null $message) {

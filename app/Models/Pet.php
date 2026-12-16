@@ -2,13 +2,38 @@
 
 namespace App\Models;
 
+use App\Homeassistant\PetPublisher;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class Pet extends Model
 {
     protected $fillable = ['name', 'color', 'weight', 'birthdate', 'species', 'gender', 'sterilised'];
+
+    protected static function booted(): void
+    {
+        // Keep the Home Assistant pet device in sync when a pet is added,
+        // renamed or edited in the panel (PetPublisher is a no-op when the
+        // Home Assistant bridge is disabled).
+        static::saved(function (Pet $pet) {
+            try {
+                PetPublisher::publishDiscovery($pet);
+            } catch (Throwable $e) {
+                Log::warning(sprintf('Pet discovery failed for pet %d: %s', $pet->id, $e->getMessage()));
+            }
+        });
+
+        static::deleted(function (Pet $pet) {
+            try {
+                PetPublisher::removeDiscovery($pet);
+            } catch (Throwable $e) {
+                Log::warning(sprintf('Pet discovery removal failed for pet %d: %s', $pet->id, $e->getMessage()));
+            }
+        });
+    }
 
     public function images(): HasMany
     {

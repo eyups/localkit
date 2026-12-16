@@ -4,6 +4,7 @@ namespace App\Helpers;
 
 use App\Models\BluetoothDevice;
 use App\Models\Device;
+use App\Models\Pet;
 
 class HomeassistantHelper
 {
@@ -23,5 +24,14 @@ class HomeassistantHelper
             return sprintf('localkit/%s/%s', $device->type, $device->mac);
         }
         return sprintf('localkit/%s/%s', $device->productKey(), $device->deviceName());
+    }
+
+    /**
+     * State/attribute topic for a Pet entity under localkit/pets/<id>/<suffix>.
+     * Pets are not devices and have no productKey/deviceName, so they get
+     * their own namespace instead of reusing deviceTopic().
+     */
+    public static function petTopic(Pet $pet, string $suffix = ''): string{
+        return trim(sprintf('localkit/pets/%d/%s', $pet->id, $suffix), '/');
     }
 }
