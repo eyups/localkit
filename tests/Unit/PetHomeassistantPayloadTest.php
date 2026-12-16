@@ -46,7 +46,7 @@ class PetHomeassistantPayloadTest extends TestCase
         $payload = PetPublisher::discoveryPayload($this->pet());
 
         $this->assertSame('Sutlu', $payload['name']);
-        $this->assertSame('sutlu', $payload['object_id']);
+        $this->assertSame('sensor.sutlu', $payload['default_entity_id']);
         $this->assertSame('localkit_pet_7_weight', $payload['unique_id']);
         $this->assertSame('localkit/pets/7/weight', $payload['state_topic']);
         $this->assertSame('localkit/pets/7/attributes', $payload['json_attributes_topic']);
