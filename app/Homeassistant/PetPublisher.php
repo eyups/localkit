@@ -103,11 +103,12 @@ class PetPublisher
     public static function discoveryPayload(Pet $pet): array
     {
         return [
-            // The entity is the cat: its state is the weight in kg.
-            // default_entity_id pins the entity_id to sensor.<pet> instead of
-            // the generated "<device> <entity>" combination (object_id was
-            // removed from MQTT discovery in HA 2026.8).
-            'name' => $pet->name,
+            // The entity is the cat: its state is the weight in kg. name is
+            // null so the friendly name is just the device (pet) name instead
+            // of "Sutlu Sutlu"; default_entity_id keeps the entity id as
+            // sensor.<pet> (object_id was removed from MQTT discovery in HA
+            // 2026.8).
+            'name' => null,
             'default_entity_id' => 'sensor.' . Str::slug($pet->name, '_'),
             'unique_id' => sprintf('localkit_pet_%d_weight', $pet->id),
             'state_topic' => HomeassistantHelper::petTopic($pet, 'weight'),
