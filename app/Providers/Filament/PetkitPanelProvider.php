@@ -82,13 +82,17 @@ class PetkitPanelProvider extends PanelProvider
                 \Filament\View\PanelsRenderHook::HEAD_END,
                 fn (): string => '<style>
                     .fi-ta-text-has-badges.fi-wrapped .fi-badge {
-                        display: inline-flex;
-                        flex-wrap: wrap;
+                        display: inline-block;
                         max-width: 100%;
                         white-space: normal;
                         overflow: visible;
                         text-overflow: clip;
                         text-align: start;
+                    }
+                    .fi-ta-text-has-badges.fi-wrapped .fi-badge .fi-icon {
+                        display: inline-block;
+                        margin-inline-end: 0.25rem;
+                        vertical-align: -0.15em;
                     }
                 </style>',
             )
