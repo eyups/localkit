@@ -21,6 +21,7 @@ use App\Filament\Resources\DeviceResource\RelationManagers;
 use App\Jobs\ServiceStart;
 use App\Models\BluetoothDevice;
 use App\Models\Device;
+use App\Models\History;
 use App\Petkit\DeviceActions;
 use App\Petkit\Devices\FreshElement3\Device as PetkitFreshElement3;
 use App\Petkit\Devices\FreshElementSolo\Device as PetkitFreshElementSolo;
@@ -208,9 +209,7 @@ class DeviceResource extends Resource
                     TextColumn::make('error')
                         ->badge()
                         ->icon('heroicon-m-exclamation-triangle')
-                        ->formatStateUsing(function (string $state) {
-                            return __('petkit.error.' . $state);
-                        })
+                        ->formatStateUsing(fn (string $state) => History::errorLabel($state))
                         ->color(fn(string $state): string => 'danger'),
 
                     ViewColumn::make('camera_stream_tile')

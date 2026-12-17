@@ -29,6 +29,10 @@ return [
     ],
     'error' => [
         'hallT' =>'The lid is not closed',
+        // Pura Max reports its magnetic position sensors as state.err fields.
+        // hallB is the bottom sensor: the device cannot see the magnet that
+        // confirms the drum/base is in its lower position.
+        'hallB' => 'The bottom position sensor does not detect the drum. Check that the drum and the litter tray are seated properly.',
         'full' =>'The bin is full',
         'food_empty' => 'The food bin is empty',
         'wastebin_full' => 'The waste water tank is full',

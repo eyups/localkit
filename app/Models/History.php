@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Throwable;
@@ -148,7 +149,23 @@ class History extends Model
 
     private function createErrorMessage()
     {
-        return __(sprintf('petkit.error.%s', $this->parameters['error']));
+        return self::errorLabel($this->parameters['error'] ?? '');
+    }
+
+    /**
+     * Human label for a device error code. Known codes have translations in
+     * lang/en/petkit.php; anything else (a firmware field we have not mapped
+     * yet) is shown as a readable label instead of the raw translation key.
+     */
+    public static function errorLabel(?string $error): string
+    {
+        if ($error === null || $error === '') {
+            return '';
+        }
+
+        $key = 'petkit.error.' . $error;
+
+        return Lang::has($key) ? __($key) : Str::headline($error);
     }
 
     private function createMaintenanceMessage()
