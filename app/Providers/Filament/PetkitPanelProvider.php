@@ -71,6 +71,27 @@ class PetkitPanelProvider extends PanelProvider
              * the npm package of the same name) rather than pulled from a CDN,
              * because localkit runs on networks with no internet access.
              */
+            /*
+             * Filament's badge spans truncate by default (`white-space: nowrap`),
+             * so a long error code label (e.g. the Pura Max hallB sentence)
+             * overflowed the device card instead of wrapping. The `error`
+             * column opts into wrapping, but the badge itself needs the CSS
+             * override below to honour it.
+             */
+            ->renderHook(
+                \Filament\View\PanelsRenderHook::HEAD_END,
+                fn (): string => '<style>
+                    .fi-ta-text-has-badges.fi-wrapped .fi-badge {
+                        display: inline-flex;
+                        flex-wrap: wrap;
+                        max-width: 100%;
+                        white-space: normal;
+                        overflow: visible;
+                        text-overflow: clip;
+                        text-align: start;
+                    }
+                </style>',
+            )
             ->renderHook(
                 \Filament\View\PanelsRenderHook::HEAD_END,
                 function (): string {

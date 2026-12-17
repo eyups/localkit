@@ -208,6 +208,7 @@ class DeviceResource extends Resource
 
                     TextColumn::make('error')
                         ->badge()
+                        ->wrap()
                         ->icon('heroicon-m-exclamation-triangle')
                         ->formatStateUsing(fn (string $state) => History::errorLabel($state))
                         ->color(fn(string $state): string => 'danger'),
